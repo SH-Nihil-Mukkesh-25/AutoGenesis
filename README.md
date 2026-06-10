@@ -356,6 +356,6 @@ This project is licensed under the [MIT License](LICENSE).
 
 <div align="center">
 
-**Built for Hackathon 2025** · Made with ❤️ and a lot of AI
+**Built for WeMakeDev Hackathon 2025** · Made with ❤️ and a lot of AI
 
 </div>
