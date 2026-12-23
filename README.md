@@ -25,7 +25,47 @@ It uses a quality-gated, multi-pass pipeline with four specialized AI agents tha
 
 ---
 
+## 🧪 Agent Lab
+
+**[Open the live demo](https://auto-genesis.vercel.app/agent)**
+
+Agent Lab is a self-correcting coding agent you can watch. It plans, writes code, runs tests, learns from failures, and can only finish once the tests pass.
+
+![Agent Lab: the first draft fails three tests, the agent reflects, fixes the code and passes](assets/agent_lab.png)
+
+```mermaid
+flowchart LR
+    G[Goal] --> D[Decide next action<br/>Next.js API route + Gemini]
+    D --> T[Run tool<br/>browser sandbox]
+    T --> O[Observation]
+    O -->|next step| D
+    O -->|tests failed| R[Reflect and save lesson]
+    R --> D
+    D -->|finish| V{Tests passed after<br/>the last write?}
+    V -->|no| D
+    V -->|yes| E[Done]
+```
+
+| Agentic skill | How it works here | Code |
+|---|---|---|
+| ReAct loop | The model picks one tool per turn and sees the real result before the next | [`page.tsx`](frontend/src/app/agent/page.tsx) |
+| Tool use | Six validated tools. Unknown tools and paths are refused | [`core.mjs`](frontend/src/lib/agent/core.mjs) |
+| Reflection and memory | Failures become short lessons, stored in the browser and read on later runs | [`core.mjs`](frontend/src/lib/agent/core.mjs) |
+| Verification gate | `finish` is rejected unless tests passed after the last write | [`core.mjs`](frontend/src/lib/agent/core.mjs) |
+| Guardrails | 14-step budget, repeated-action guard, rate limit, optional human approval | [`route.ts`](frontend/src/app/api/agent/route.ts) |
+| Safe execution | Generated code runs in a Worker inside a sandboxed iframe with no network and a 4-second timeout | [`sandbox.ts`](frontend/src/lib/agent/sandbox.ts) |
+
+Without `GEMINI_API_KEY`, Agent Lab runs one built-in task with scripted decisions. The code and tests still run for real, and the page says which mode is active.
+
+---
+
 ## 🖼️ Screenshots
+
+### Landing page
+
+![Landing page](assets/landing.png)
+
+---
 
 ### ⚡ Code Generation Dashboard
 > Describe your idea, pick a template, or speak it — AutoGenesis does the rest.
@@ -196,6 +236,19 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+### Tests
+
+```bash
+cd frontend && npm run test:smoke && npm run lint && npm run build
+cd backend && pytest -q
+```
+
+### Deploy to Vercel
+
+1. Import the repository. Either the repository root or `frontend` works as the root directory.
+2. Set `GEMINI_API_KEY` for live model decisions. `GEMINI_MODEL` is optional.
+3. The full pipeline at `/app` also needs the Python backend. Host it separately, for example with [`render.yaml`](render.yaml), then set `NEXT_PUBLIC_API_URL` on Vercel. On the backend, add your domains to `CORS_ALLOWED_ORIGINS` and `ALLOWED_HOSTS`.
 
 ### Or use Docker Compose
 
