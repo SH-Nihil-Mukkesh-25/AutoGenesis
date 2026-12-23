@@ -41,9 +41,9 @@ const Hero = ({ onScrollToArch }: { onScrollToArch: () => void }) => {
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link href="/app" passHref>
+            <Link href="/agent" passHref>
               <Button size="lg" className="rounded-full px-8 h-14 text-base gap-2 group">
-                Try Autogenesis
+                Run the agent
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </Button>
             </Link>
