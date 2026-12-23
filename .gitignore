@@ -17,6 +17,8 @@ sdist/
 develop-eggs/
 .installed.cfg
 lib/
+# Python's lib/ rule must not hide frontend source (it broke every Vercel build)
+!frontend/src/lib/
 lib64/
 pip-wheel-metadata/
 
