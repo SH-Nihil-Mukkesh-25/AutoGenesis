@@ -112,7 +112,7 @@ sequenceDiagram
 | Priority | Provider | Model | Use Case |
 |----------|----------|-------|----------|
 | 1 | CCAPI | MiniMax-M2.5 | Primary gateway |
-| 2 | Gemini | gemini-2.5-flash | Google's API |
+| 2 | Gemini | gemini-helium | Google's API |
 | 3 | Groq | llama-3.3-70b | Fast inference |
 
 Each provider call includes:

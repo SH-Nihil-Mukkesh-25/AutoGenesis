@@ -1,7 +1,7 @@
 import { buildPrompt, MAX_STEPS, offlineDecision, parseDecision } from "@/lib/agent/core.mjs";
 
 export const runtime = "nodejs";
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 // Best effort: each serverless instance keeps its own window. Use a shared store for strict limits.
 const hits = new Map<string, number[]>();
@@ -39,16 +39,16 @@ export async function POST(request: Request) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return Response.json({ source: "offline", decision: offlineDecision(history.length) });
 
-  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const model = process.env.GEMINI_MODEL || "gemini-helium";
   try {
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-goog-api-key": key },
       body: JSON.stringify({
         contents: [{ role: "user", parts: [{ text: buildPrompt(goal, history, lessons) }] }],
-        generationConfig: { temperature: 0.2, responseMimeType: "application/json" },
+        generationConfig: { responseMimeType: "application/json" },
       }),
-      signal: AbortSignal.timeout(25_000),
+      signal: AbortSignal.timeout(55_000),
     });
     if (!res.ok) return Response.json({ error: `Model provider returned ${res.status}.` }, { status: 502 });
     const data = await res.json();

@@ -42,7 +42,7 @@ MOCK_MODE = _as_bool(os.getenv("MOCK_MODE"), default=False)
 ENABLE_PRELOADED_DEMOS = _as_bool(os.getenv("ENABLE_PRELOADED_DEMOS"), default=False)
 ALLOW_MOCK_FALLBACK = _as_bool(os.getenv("ALLOW_MOCK_FALLBACK"), default=False)
 PREFERRED_AI_PROVIDER = (os.getenv("PREFERRED_AI_PROVIDER", "gemini") or "gemini").strip().lower()
-GEMINI_MODEL = (os.getenv("GEMINI_MODEL", "gemini-2.5-flash") or "gemini-2.5-flash").strip()
+GEMINI_MODEL = (os.getenv("GEMINI_MODEL", "gemini-helium") or "gemini-helium").strip()
 GROQ_MODEL = (os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile") or "llama-3.3-70b-versatile").strip()
 CCAPI_MODEL = (os.getenv("CCAPI_MODEL", "minimax/MiniMax-M2.5") or "minimax/MiniMax-M2.5").strip()
 
@@ -386,7 +386,6 @@ def gemini_request(prompt_text: str, mode: str) -> dict:
                 },
                 model=GEMINI_MODEL,
                 messages=[{"role": "user", "content": prompt}],
-                temperature=0.5,
             )
             text = response.choices[0].message.content or ""
             latency_ms = (time.monotonic() - start_time) * 1000

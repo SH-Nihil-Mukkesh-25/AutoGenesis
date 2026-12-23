@@ -112,7 +112,7 @@ export default function AgentLab() {
   }
 
   return (
-    <main className="min-h-screen bg-[#0c0f0e] text-[#e7ece9]">
+    <main className="min-h-screen bg-[#0c0f0e] font-sans text-[#e7ece9]">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#25302c] px-5 py-4 md:px-8">
         <Link href="/" className="font-semibold">Autogenesis <span className="text-[#8fa39b]">/ Agent Lab</span></Link>
         <span className="text-sm text-[#8fa39b]">{live === null ? "Checking model" : live ? "Live model decisions" : "Offline demo: scripted decisions, real tool runs"}</span>
