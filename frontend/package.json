@@ -11,7 +11,7 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
-    "test:smoke": "node --test tests/smoke.test.mjs"
+    "test:smoke": "node --test tests/smoke.test.mjs tests/agent.test.mjs"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",
