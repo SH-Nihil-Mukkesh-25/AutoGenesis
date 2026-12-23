@@ -2,6 +2,7 @@ fastapi
 uvicorn
 requests
 pydantic
+python-multipart
 google-generativeai
 python-dotenv
 groq

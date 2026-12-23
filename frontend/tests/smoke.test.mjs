@@ -12,7 +12,7 @@ test("core app files exist", () => {
 });
 
 test("frontend API URL is environment-driven", () => {
-  const pageContent = fs.readFileSync(path.join(projectRoot, "src", "app", "page.tsx"), "utf8");
+  const pageContent = fs.readFileSync(path.join(projectRoot, "src", "app", "app", "page.tsx"), "utf8");
   assert.ok(pageContent.includes("NEXT_PUBLIC_API_URL"));
   assert.equal(pageContent.includes("onrender.com"), false);
 });
