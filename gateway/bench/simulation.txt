@@ -1,0 +1,52 @@
+
+Hard day, average of 20 runs (± standard deviation)
+
+| Policy | Answered | Wait p50 | Wait p95 | Wait p99 | $ per 1,000 answers | Extra requests |
+|---|---|---|---|---|---|---|
+| 1 cheapest first, retry the next | 100.00 ± 0.00% | 424 ± 1 ms | 886 ± 16 ms | 4068 ± 82 ms | 2.91 ± 0.00 | 19.9 ± 0.2% |
+| 2 + circuit breakers | 100.00 ± 0.00% | 410 ± 2 ms | 873 ± 14 ms | 4019 ± 92 ms | 2.93 ± 0.01 | 0.3 ± 0.0% |
+| 3 + count waiting and risk | 100.00 ± 0.00% | 410 ± 2 ms | 870 ± 13 ms | 4042 ± 82 ms | 2.93 ± 0.01 | 0.1 ± 0.0% |
+| 4 + count the prompt cache | 100.00 ± 0.00% | 391 ± 2 ms | 895 ± 18 ms | 10298 ± 25 ms | 3.10 ± 0.01 | 1.4 ± 0.1% |
+| 5 + spread the cost of moving | 100.00 ± 0.00% | 404 ± 3 ms | 928 ± 69 ms | 7159 ± 2992 ms | 3.01 ± 0.03 | 0.8 ± 0.5% |
+| 6 + treat silence as failure | 100.00 ± 0.00% | 402 ± 2 ms | 876 ± 28 ms | 4917 ± 1498 ms | 3.02 ± 0.02 | 0.5 ± 0.3% |
+| 7 + backup request, always | 99.88 ± 0.26% | 399 ± 3 ms | 828 ± 12 ms | 1191 ± 188 ms | 3.81 ± 0.10 | 9.7 ± 0.4% |
+| 8 + backup only when worth it | 100.00 ± 0.00% | 400 ± 1 ms | 855 ± 18 ms | 2797 ± 91 ms | 3.16 ± 0.03 | 2.7 ± 0.2% |
+| 9 + limit on extra requests | 100.00 ± 0.00% | 399 ± 1 ms | 853 ± 15 ms | 2787 ± 83 ms | 3.16 ± 0.03 | 2.7 ± 0.2% |
+| price-weighted + sticky (OpenRouter's published rule before Oct 2026) | 100.00 ± 0.00% | 368 ± 3 ms | 979 ± 65 ms | 10057 ± 806 ms | 3.64 ± 0.03 | 1.2 ± 0.1% |
+
+Calm day, average of 20 runs (± standard deviation)
+
+| Policy | Answered | Wait p50 | Wait p95 | Wait p99 | $ per 1,000 answers | Extra requests |
+|---|---|---|---|---|---|---|
+| 1 cheapest first, retry the next | 100.00 ± 0.00% | 427 ± 2 ms | 936 ± 19 ms | 4229 ± 94 ms | 2.42 ± 0.00 | 0.0 ± 0.0% |
+| 2 + circuit breakers | 100.00 ± 0.00% | 427 ± 2 ms | 935 ± 21 ms | 4220 ± 96 ms | 2.42 ± 0.00 | 0.0 ± 0.0% |
+| 3 + count waiting and risk | 100.00 ± 0.00% | 427 ± 2 ms | 936 ± 17 ms | 4243 ± 92 ms | 2.42 ± 0.00 | 0.0 ± 0.0% |
+| 4 + count the prompt cache | 100.00 ± 0.00% | 427 ± 2 ms | 931 ± 23 ms | 4224 ± 102 ms | 2.42 ± 0.01 | 0.0 ± 0.0% |
+| 5 + spread the cost of moving | 100.00 ± 0.00% | 426 ± 2 ms | 932 ± 22 ms | 4223 ± 89 ms | 2.43 ± 0.02 | 0.0 ± 0.0% |
+| 6 + treat silence as failure | 100.00 ± 0.00% | 426 ± 2 ms | 932 ± 22 ms | 4223 ± 89 ms | 2.43 ± 0.02 | 0.0 ± 0.0% |
+| 7 + backup request, always | 100.00 ± 0.00% | 417 ± 2 ms | 878 ± 8 ms | 1171 ± 12 ms | 3.20 ± 0.01 | 10.7 ± 0.2% |
+| 8 + backup only when worth it | 100.00 ± 0.00% | 420 ± 3 ms | 908 ± 16 ms | 3215 ± 75 ms | 2.69 ± 0.02 | 2.5 ± 0.1% |
+| 9 + limit on extra requests | 100.00 ± 0.00% | 420 ± 3 ms | 908 ± 16 ms | 3215 ± 75 ms | 2.69 ± 0.02 | 2.5 ± 0.1% |
+| price-weighted + sticky (OpenRouter's published rule before Oct 2026) | 100.00 ± 0.00% | 370 ± 6 ms | 779 ± 17 ms | 3596 ± 155 ms | 3.03 ± 0.19 | 0.0 ± 0.0% |
+
+Every provider down for a minute, average of 20 runs (± standard deviation)
+
+| Policy | Answered | Wait p50 | Wait p95 | Wait p99 | $ per 1,000 answers | Extra requests |
+|---|---|---|---|---|---|---|
+| 1 cheapest first, retry the next | 89.83 ± 0.20% | 427 ± 2 ms | 941 ± 30 ms | 4251 ± 69 ms | 2.40 ± 0.00 | 20.4 ± 0.4% |
+| 2 + circuit breakers | 89.83 ± 0.21% | 426 ± 2 ms | 937 ± 21 ms | 4246 ± 94 ms | 2.53 ± 0.04 | 0.1 ± 0.0% |
+| 3 + count waiting and risk | 89.80 ± 0.20% | 420 ± 3 ms | 908 ± 21 ms | 4184 ± 117 ms | 2.76 ± 0.09 | 0.1 ± 0.0% |
+| 4 + count the prompt cache | 89.78 ± 0.22% | 407 ± 9 ms | 865 ± 28 ms | 4014 ± 153 ms | 2.70 ± 0.11 | 0.1 ± 0.0% |
+| 5 + spread the cost of moving | 89.74 ± 0.22% | 397 ± 16 ms | 845 ± 64 ms | 3870 ± 318 ms | 3.07 ± 0.29 | 0.1 ± 0.0% |
+| 6 + treat silence as failure | 89.74 ± 0.22% | 397 ± 16 ms | 845 ± 64 ms | 3870 ± 318 ms | 3.07 ± 0.29 | 0.1 ± 0.0% |
+| 7 + backup request, always | 89.82 ± 0.18% | 398 ± 18 ms | 830 ± 46 ms | 1151 ± 26 ms | 3.60 ± 0.33 | 9.0 ± 0.6% |
+| 8 + backup only when worth it | 89.82 ± 0.11% | 407 ± 16 ms | 873 ± 56 ms | 2787 ± 268 ms | 3.11 ± 0.32 | 2.5 ± 0.4% |
+| 9 + limit on extra requests | 89.81 ± 0.12% | 402 ± 19 ms | 854 ± 59 ms | 2731 ± 275 ms | 3.22 ± 0.37 | 2.4 ± 0.3% |
+| price-weighted + sticky (OpenRouter's published rule before Oct 2026) | 89.97 ± 0.22% | 373 ± 4 ms | 783 ± 14 ms | 3606 ± 120 ms | 2.96 ± 0.11 | 20.1 ± 0.4% |
+
+300 random days, final policy against others on the same day
+
+| Compared with | Answered, median change | Wait p50 | Wait p99 | Cost | Days p99 was better | Days cost was lower |
+|---|---|---|---|---|---|---|
+| cheapest first | +0.00 points (worst day 88.4% vs 89.6%) | -2% | -31% | +4% | 80% | 12% |
+| price-weighted + sticky | +0.00 points (worst day 88.4% vs 90.6%) | -6% | -45% | -14% | 91% | 91% |

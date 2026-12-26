@@ -1,0 +1,11 @@
+[package]
+name = "ag-sim"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ag-core = { path = "../core" }
+
+[lints]
+workspace = true

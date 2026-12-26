@@ -1,0 +1,11 @@
+listen = "127.0.0.1:8788"
+reparse = true
+[[model]]
+name = "fast"
+[[model.target]]
+provider = "fake"
+base_url = "http://127.0.0.1:9001/v1"
+model = "real"
+input = 1.0
+output = 4.0
+max_in_flight = 100000

@@ -1,0 +1,24 @@
+
+Hard day, average of 20 runs (± standard deviation)
+
+| Policy | Answered | Wait p50 | Wait p95 | Wait p99 | $ per 1,000 answers | Extra requests |
+|---|---|---|---|---|---|---|
+| 1 cheapest first, retry the next | 100.00 ± 0.00% | 424 ± 1 ms | 886 ± 16 ms | 4068 ± 82 ms | 2.91 ± 0.00 | 19.9 ± 0.2% |
+| 2 + circuit breakers | 100.00 ± 0.00% | 409 ± 1 ms | 874 ± 19 ms | 3982 ± 75 ms | 2.95 ± 0.01 | 0.2 ± 0.0% |
+| 3 + count waiting and risk | 100.00 ± 0.00% | 409 ± 1 ms | 869 ± 17 ms | 3988 ± 91 ms | 2.95 ± 0.00 | 0.2 ± 0.0% |
+| 4 + count the prompt cache | 100.00 ± 0.00% | 404 ± 2 ms | 1093 ± 120 ms | 10340 ± 15 ms | 3.04 ± 0.03 | 1.6 ± 0.1% |
+| 5 + backup request when slow | 100.00 ± 0.00% | 382 ± 8 ms | 921 ± 23 ms | 1289 ± 57 ms | 3.93 ± 0.19 | 10.7 ± 0.4% |
+| 6 + limit on extra requests | 99.29 ± 0.06% | 377 ± 4 ms | 901 ± 20 ms | 1386 ± 57 ms | 4.02 ± 0.11 | 8.4 ± 0.3% |
+| price-weighted + sticky (OpenRouter's published rule before Oct 2026) | 100.00 ± 0.00% | 362 ± 5 ms | 1007 ± 113 ms | 7576 ± 1939 ms | 3.59 ± 0.08 | 1.0 ± 0.1% |
+
+Calm day, average of 20 runs (± standard deviation)
+
+| Policy | Answered | Wait p50 | Wait p95 | Wait p99 | $ per 1,000 answers | Extra requests |
+|---|---|---|---|---|---|---|
+| 1 cheapest first, retry the next | 100.00 ± 0.00% | 427 ± 2 ms | 936 ± 19 ms | 4229 ± 94 ms | 2.42 ± 0.00 | 0.0 ± 0.0% |
+| 2 + circuit breakers | 100.00 ± 0.00% | 427 ± 2 ms | 935 ± 21 ms | 4220 ± 96 ms | 2.42 ± 0.00 | 0.0 ± 0.0% |
+| 3 + count waiting and risk | 100.00 ± 0.00% | 427 ± 2 ms | 940 ± 20 ms | 4228 ± 107 ms | 2.42 ± 0.00 | 0.0 ± 0.0% |
+| 4 + count the prompt cache | 100.00 ± 0.00% | 427 ± 1 ms | 935 ± 25 ms | 4231 ± 97 ms | 2.42 ± 0.00 | 0.0 ± 0.0% |
+| 5 + backup request when slow | 100.00 ± 0.00% | 393 ± 2 ms | 806 ± 11 ms | 1158 ± 19 ms | 3.27 ± 0.03 | 8.6 ± 0.5% |
+| 6 + limit on extra requests | 100.00 ± 0.00% | 394 ± 2 ms | 812 ± 8 ms | 1166 ± 16 ms | 3.26 ± 0.02 | 8.4 ± 0.4% |
+| price-weighted + sticky (OpenRouter's published rule before Oct 2026) | 100.00 ± 0.00% | 366 ± 14 ms | 767 ± 38 ms | 3521 ± 284 ms | 3.03 ± 0.20 | 0.0 ± 0.0% |

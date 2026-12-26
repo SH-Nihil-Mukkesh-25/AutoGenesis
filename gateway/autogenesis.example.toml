@@ -1,0 +1,29 @@
+# Copy to autogenesis.toml. Keys are read from environment variables, never from this file.
+listen = "127.0.0.1:8787"
+
+[[model]]
+name = "fast"            # what your app asks for
+
+[[model.target]]         # the same model, or an equal one, at each provider
+provider = "ollama"
+base_url = "http://127.0.0.1:11434/v1"
+model = "your-local-model"
+input = 0.0
+output = 0.0
+max_in_flight = 2        # a laptop cannot answer many at once; the rest go to the next provider
+
+[[model.target]]
+provider = "groq"        # callers can send their own key in the header x-key-groq
+base_url = "https://api.groq.com/openai/v1"
+model = "model-id-from-groq"
+key_env = "GROQ_API_KEY"
+input = 1.0              # US dollars per million tokens. Copy today's prices from the provider.
+cached = 0.1             # leave out if this provider does not discount cached prompts
+output = 4.0
+
+# Needed before the gateway may listen on a public address.
+# [[client]]
+# name = "my-app"
+# key_env = "MY_APP_KEY" # at least 16 characters
+# budget_usd = 5.0
+# tokens_per_minute = 200000

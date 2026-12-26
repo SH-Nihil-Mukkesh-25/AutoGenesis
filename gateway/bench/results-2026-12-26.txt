@@ -1,0 +1,64 @@
+# one worker
+direct            4000 byte prompt  asked 20/s, answered 20/s, failed 0 | first word p50 22.67 p95 23.30 p99 23.48 ms | whole reply p50 22.71 p99 23.55 ms
+               processor time: 300 microseconds per request
+autogenesis       4000 byte prompt  asked 20/s, answered 20/s, failed 0 | first word p50 23.05 p95 23.69 p99 23.96 ms | whole reply p50 23.09 p99 24.92 ms
+               processor time: 550 microseconds per request
+first-version     4000 byte prompt  asked 20/s, answered 20/s, failed 0 | first word p50 23.10 p95 23.72 p99 24.20 ms | whole reply p50 23.19 p99 24.23 ms
+               processor time: 650 microseconds per request
+litellm           4000 byte prompt  asked 20/s, answered 20/s, failed 0 | first word p50 43.74 p95 51.21 p99 54.96 ms | whole reply p50 65.58 p99 78.85 ms
+               processor time: 33500 microseconds per request
+direct            4000 byte prompt  asked 30/s, answered 30/s, failed 0 | first word p50 22.86 p95 23.69 p99 23.88 ms | whole reply p50 22.90 p99 23.94 ms
+               processor time: 233 microseconds per request
+autogenesis       4000 byte prompt  asked 30/s, answered 30/s, failed 0 | first word p50 23.22 p95 24.03 p99 24.27 ms | whole reply p50 23.29 p99 24.33 ms
+               processor time: 500 microseconds per request
+first-version     4000 byte prompt  asked 30/s, answered 30/s, failed 0 | first word p50 23.41 p95 24.16 p99 24.35 ms | whole reply p50 23.50 p99 24.53 ms
+               processor time: 633 microseconds per request
+litellm           4000 byte prompt  asked 30/s, answered 30/s, failed 0 | first word p50 46.49 p95 87.73 p99 100.00 ms | whole reply p50 66.20 p99 164.65 ms
+               processor time: 32800 microseconds per request
+direct            4000 byte prompt  asked 50/s, answered 50/s, failed 0 | first word p50 22.21 p95 23.23 p99 23.32 ms | whole reply p50 22.24 p99 23.36 ms
+               processor time: 160 microseconds per request
+autogenesis       4000 byte prompt  asked 50/s, answered 50/s, failed 0 | first word p50 22.89 p95 23.51 p99 23.96 ms | whole reply p50 22.98 p99 24.00 ms
+               processor time: 460 microseconds per request
+first-version     4000 byte prompt  asked 50/s, answered 50/s, failed 0 | first word p50 22.79 p95 23.82 p99 24.07 ms | whole reply p50 22.93 p99 24.18 ms
+               processor time: 600 microseconds per request
+litellm           4000 byte prompt  asked 50/s, answered 30/s, failed 0 | first word p50 2157.48 p95 6591.14 p99 6668.99 ms | whole reply p50 6326.88 p99 10978.78 ms
+               processor time: 33480 microseconds per request
+# LiteLLM with two workers
+litellm           4000 byte prompt  asked 20/s, answered 20/s, failed 0 | first word p50 36.09 p95 39.76 p99 41.27 ms | whole reply p50 49.68 p99 61.95 ms
+               processor time: 33900 microseconds per request
+litellm           4000 byte prompt  asked 50/s, answered 50/s, failed 0 | first word p50 47.52 p95 62.01 p99 71.62 ms | whole reply p50 69.06 p99 113.57 ms
+               processor time: 31540 microseconds per request
+litellm           4000 byte prompt  asked 60/s, answered 58/s, failed 0 | first word p50 115.16 p95 318.00 p99 344.08 ms | whole reply p50 175.55 p99 479.95 ms
+               processor time: 31550 microseconds per request
+litellm           4000 byte prompt  asked 100/s, answered 57/s, failed 0 | first word p50 2468.48 p95 7339.22 p99 7445.43 ms | whole reply p50 6850.14 p99 11259.52 ms
+               processor time: 31790 microseconds per request
+# prompt size
+autogenesis       4000 byte prompt  asked 100/s, answered 100/s, failed 0 | first word p50 22.66 p95 23.57 p99 24.06 ms | whole reply p50 22.73 p99 24.12 ms
+               processor time: 410 microseconds per request
+first-version     4000 byte prompt  asked 100/s, answered 100/s, failed 0 | first word p50 22.63 p95 23.73 p99 23.92 ms | whole reply p50 22.80 p99 24.10 ms
+               processor time: 510 microseconds per request
+autogenesis     100000 byte prompt  asked 100/s, answered 100/s, failed 0 | first word p50 22.54 p95 23.33 p99 23.48 ms | whole reply p50 22.58 p99 23.55 ms
+               processor time: 440 microseconds per request
+first-version   100000 byte prompt  asked 100/s, answered 100/s, failed 0 | first word p50 22.92 p95 23.49 p99 23.67 ms | whole reply p50 23.06 p99 23.81 ms
+               processor time: 700 microseconds per request
+autogenesis     400000 byte prompt  asked 100/s, answered 100/s, failed 0 | first word p50 23.67 p95 24.57 p99 24.67 ms | whole reply p50 23.72 p99 24.74 ms
+               processor time: 700 microseconds per request
+first-version   400000 byte prompt  asked 100/s, answered 100/s, failed 0 | first word p50 24.07 p95 25.15 p99 25.30 ms | whole reply p50 24.22 p99 25.50 ms
+               processor time: 1140 microseconds per request
+# limit
+direct            4000 byte prompt  asked 1000/s, answered 996/s, failed 0 | first word p50 21.92 p95 22.90 p99 22.99 ms | whole reply p50 21.96 p99 23.06 ms
+               processor time: 90 microseconds per request
+autogenesis       4000 byte prompt  asked 1000/s, answered 995/s, failed 0 | first word p50 22.09 p95 23.38 p99 23.67 ms | whole reply p50 22.20 p99 23.79 ms
+               processor time: 250 microseconds per request
+direct            4000 byte prompt  asked 4000/s, answered 3982/s, failed 0 | first word p50 22.09 p95 23.26 p99 23.88 ms | whole reply p50 22.17 p99 24.02 ms
+               processor time: 49 microseconds per request
+autogenesis       4000 byte prompt  asked 4000/s, answered 3980/s, failed 0 | first word p50 22.75 p95 24.28 p99 25.08 ms | whole reply p50 23.14 p99 25.85 ms
+               processor time: 165 microseconds per request
+direct            4000 byte prompt  asked 6000/s, answered 5970/s, failed 0 | first word p50 22.38 p95 23.49 p99 23.78 ms | whole reply p50 22.51 p99 24.00 ms
+               processor time: 41 microseconds per request
+autogenesis       4000 byte prompt  asked 6000/s, answered 4310/s, failed 1131 | first word p50 386.31 p95 1857.14 p99 2324.57 ms | whole reply p50 1061.55 p99 3736.84 ms
+               processor time: 228 microseconds per request
+direct            4000 byte prompt  asked 8000/s, answered 7965/s, failed 0 | first word p50 22.35 p95 23.53 p99 23.93 ms | whole reply p50 22.51 p99 24.19 ms
+               processor time: 39 microseconds per request
+autogenesis       4000 byte prompt  asked 8000/s, answered 3990/s, failed 13911 | first word p50 627.99 p95 2028.67 p99 2746.65 ms | whole reply p50 1552.96 p99 4616.14 ms
+               processor time: 168 microseconds per request
