@@ -1,21 +1,14 @@
 // Draws what the routing code says. All routing happens in router.wasm (gateway/crates/web).
 const $ = (s, p = document) => p.querySelector(s), $$ = (s, p = document) => [...p.querySelectorAll(s)];
 
-// ---- light and dark
-const root = document.documentElement, systemDark = matchMedia('(prefers-color-scheme: dark)');
-const dark = () => (root.dataset.theme ?? (systemDark.matches ? 'dark' : 'light')) === 'dark';
+// ---- colors
+const root = document.documentElement;
 let color = {};
 function readTheme() {
   const s = getComputedStyle(root);
   for (const k of ['ink', 'soft', 'line', 'fill', 'moved', 'bad', 'dot', 'bg']) color[k] = s.getPropertyValue('--' + k).trim();
-  $('#theme').textContent = dark() ? 'Light' : 'Dark';
 }
-$('#theme').onclick = () => {
-  root.dataset.theme = dark() ? 'light' : 'dark';
-  try { localStorage.setItem('theme', root.dataset.theme); } catch {}
-  readTheme(); dirty = true;
-};
-systemDark.addEventListener('change', () => { readTheme(); dirty = true; });
+addEventListener('theme', () => { readTheme(); dirty = true; });
 let dirty = true;
 readTheme();
 

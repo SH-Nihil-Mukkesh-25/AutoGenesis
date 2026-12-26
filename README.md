@@ -1,12 +1,12 @@
 # AutoGenesis
 
-One address for all your AI providers, using your own keys. When one goes down, slows down or stops answering, your request goes somewhere better.
+**Your app keeps working when an AI company goes down.**
 
-**[Break a provider yourself](https://auto-genesis.vercel.app)**: the real routing code, running in your browser.
+AutoGenesis is a small program that sits between your app and the AI companies you use, such as Groq, Together, OpenAI or Ollama on your own computer. Every question goes through it. If one company fails or gets slow, it asks another. You use your own keys.
 
-![The same traffic through AutoGenesis and through a simple router, while the cheapest provider is silent](site/share.png)
+**[See how it works and set it up](https://auto-genesis.vercel.app)** or **[break it yourself](https://auto-genesis.vercel.app/engineers.html)** in a live demo that runs the real routing code.
 
-*Each dot is one request; higher up means a longer wait. The providers are simulated.*
+![Groq is switched off, so Together answers and the app does not change](site/share.png)
 
 ## What it does
 
@@ -32,10 +32,12 @@ An early version. The routing, the server and the failure tests work, against fa
 
 ## Run it
 
+You need [Rust](https://rustup.rs). The [setup guide](https://auto-genesis.vercel.app/#setup) writes the settings file for you.
+
 ```sh
 cd gateway
 cp autogenesis.example.toml autogenesis.toml   # then edit it
-cargo run --release -- autogenesis.toml
+cargo run --release
 ```
 
 Then point any OpenAI client at `http://127.0.0.1:8787/v1`.

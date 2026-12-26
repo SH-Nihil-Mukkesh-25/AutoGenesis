@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoGenesis for engineers: break it yourself</title>
+<meta name="description" content="Use your own keys for several AI providers through one address. Switch a provider off here and watch the real routing code move your requests.">
+<meta property="og:title" content="Break a provider. Watch the requests keep going.">
+<meta property="og:description" content="AutoGenesis is one address for all your AI providers. Its real routing code runs in this page.">
+<meta property="og:image" content="https://auto-genesis.vercel.app/share.png">
+<meta property="og:url" content="https://auto-genesis.vercel.app/engineers.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="home.css">
+<script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
+<script src="theme.js" type="module"></script>
+<script src="app.js" type="module"></script>
+</head>
+<body>
+<header class="mast still"><div class="wrap top">
+  <a class="name" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 20.4 12 3.6l8.6 16.8"/><circle cx="12" cy="16.9" r="2.7"/></svg>AutoGenesis</a>
+  <nav>
+    <a class="wide" href="./#setup">Set it up</a>
+    <a class="wide" href="#why">How it decides</a>
+    <a class="wide" href="#better">Results</a>
+    <button type="button" id="theme" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z"/></svg></button>
+    <a class="gh" href="https://github.com/SH-Nihil-Mukkesh-25/AutoGenesis"><svg class="i" aria-hidden="true"><use href="icons.svg#github"/></svg><span>GitHub</span></a>
+  </nav>
+</div></header>
+
+<main>
+<section class="wrap hero">
+  <p class="back"><a href="./">New here? Start with what AutoGenesis does</a></p>
+  <h1>Break a provider. Watch the requests keep going.</h1>
+  <p>Three made-up AI providers, and the real routing code running in this page. Turn one off and compare the two charts.</p>
+</section>
+
+<section class="wrap demo" id="demo" aria-label="Live demo">
+  <div class="traces">
+    <article class="trace" data-router="0">
+      <div class="head">
+        <h2>AutoGenesis</h2>
+        <dl class="stats"></dl>
+      </div>
+      <div class="plot"><canvas role="img" aria-label="How long each request waited with AutoGenesis. The numbers above give the same information."></canvas></div>
+    </article>
+    <article class="trace" data-router="1">
+      <div class="head">
+        <div class="versus">
+          <h2 id="vs">Compared with</h2>
+          <span class="pick"><select id="other" aria-labelledby="vs">
+            <option value="1">Cheapest first, then the next</option>
+            <option value="2">OpenRouter’s old rule</option>
+          </select></span>
+        </div>
+        <dl class="stats"></dl>
+      </div>
+      <div class="plot"><canvas role="img" aria-label="How long each request waited with the other router. The numbers above give the same information."></canvas></div>
+    </article>
+    <ul class="key">
+      <li><i class="dot"></i>Answered at first try</li>
+      <li><i class="dot moved"></i>Second provider asked</li>
+      <li><i class="cross"></i>Failed</li>
+      <li><i class="dot ring"></i>Still waiting</li>
+      <li>Higher up means a longer wait</li>
+    </ul>
+    <div class="tip" id="tip" hidden></div>
+  </div>
+
+  <div class="controls">
+    <div id="providers"></div>
+    <fieldset class="row">
+      <legend><b>Traffic</b> <span id="rate"></span></legend>
+      <div class="seg two">
+        <label><input type="radio" name="traffic" value="100" checked><span>Normal</span></label>
+        <label><input type="radio" name="traffic" value="1000"><span>10 times more</span></label>
+      </div>
+    </fieldset>
+    <div class="buttons">
+      <button type="button" id="pause">Pause</button>
+      <button type="button" id="reset">Start again</button>
+    </div>
+    <p class="quiet" id="hint" role="status">Try it: set Cheap to Silent.</p>
+  </div>
+  <noscript><p>The demo needs JavaScript. The results further down do not.</p></noscript>
+</section>
+
+<section class="wrap" id="why">
+  <h2 class="big">It picks the lowest total, in dollars</h2>
+  <div class="split">
+    <div class="text">
+      <p>Every provider gets a score made of three parts: what the request will cost, how long you will probably wait, and how likely it is to fail. All three are counted in money, so they can simply be added up.</p>
+      <p>A second of waiting counts as $18 an hour unless you change it. Set it higher and it buys speed. Set it lower and it saves money.</p>
+      <p>Long chats are cheaper with a provider that already has them in its cache, so moving has a price too. That is why it does not jump around.</p>
+    </div>
+    <div class="live">
+      <table>
+        <caption>The newest request in the demo above, in dollars per 1,000 requests like it</caption>
+        <thead><tr><th scope="col">Provider</th><th scope="col">Price</th><th scope="col">Waiting</th><th scope="col">Risk</th><th scope="col">Total</th></tr></thead>
+        <tbody id="scores"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="better">
+  <h2 class="big">The first design was worse</h2>
+  <p class="lead">We replayed the same ten bad minutes after every change: the cheapest provider fails, the second goes silent, the third slows down. Two of our ideas made things worse, and the tests showed it.</p>
+  <table class="steps">
+    <caption>A simulation, average of 20 runs. Shorter is better in both columns.</caption>
+    <thead><tr><th scope="col">Each step keeps the ones before it</th><th scope="col">Slowest 1% wait longer than</th><th scope="col">Cost of 1,000 answers</th></tr></thead>
+    <tbody id="steps"></tbody>
+  </table>
+  <p class="quiet">On 300 other days with random prices, speeds and faults, the slowest waits were 45% shorter and the cost 14% lower than with OpenRouter’s old rule (middle day). Against “cheapest first” the slowest waits were 31% shorter, but we cost 4% more. On calm days OpenRouter’s old rule had the shorter typical wait.</p>
+</section>
+
+<section class="wrap gap">
+  <h2 class="big">What we chose, and what it costs us</h2>
+  <dl class="choices">
+    <div><dt>Silence counts as failure</dt><dd>A provider that hangs sends no errors, so a normal safety switch learns nothing until requests time out. <em>The price: with very little traffic it notices later.</em></dd></div>
+    <div><dt>Ask a second provider only when it is worth it</dt><dd>Always asking two gave the shortest waits and cost 21% more. We ask when the time saved is worth more than the second bill. <em>The price: our slowest waits could be shorter.</em></dd></div>
+    <div><dt>Move only before the first word</dt><dd>Another model would not finish the same sentence. If a reply breaks half way, we say so clearly. <em>The price: your app must ask again.</em></dd></div>
+    <div><dt>Hold the money first, settle later</dt><dd>The highest possible cost is set aside before the call, so a hundred requests at once cannot pass your limit together. <em>The price: a tight budget refuses a few that would have fitted.</em></dd></div>
+    <div><dt>Written in Rust</dt><dd>A decision takes 0.3 millionths of a second, and the same code runs in the server, the tests and this page. <em>The price: slower to write.</em></dd></div>
+  </dl>
+</section>
+
+<section class="wrap gap">
+  <h2 class="big">Next to OpenRouter and LiteLLM</h2>
+  <div class="scroll" tabindex="0" role="region" aria-label="Comparison table">
+  <table class="compare">
+    <thead><tr><th></th><th scope="col">AutoGenesis</th><th scope="col"><svg class="i" aria-hidden="true"><use href="icons.svg#openrouter"/></svg>OpenRouter</th><th scope="col">LiteLLM</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">What it is</th><td data-name="AutoGenesis">A program you run</td><td data-name="OpenRouter">A hosted service</td><td data-name="LiteLLM">A program you run</td></tr>
+      <tr><th scope="row">Who sees your prompts</th><td data-name="AutoGenesis">The provider</td><td data-name="OpenRouter">OpenRouter and the provider</td><td data-name="LiteLLM">The provider</td></tr>
+      <tr><th scope="row">Fee</th><td data-name="AutoGenesis">None</td><td data-name="OpenRouter">About 5%</td><td data-name="LiteLLM">None for the free version</td></tr>
+      <tr><th scope="row">Delay it adds</th><td data-name="AutoGenesis">Under 1 ms, measured</td><td data-name="OpenRouter">We cannot measure it fairly</td><td data-name="LiteLLM">About 25 ms, measured</td></tr>
+      <tr><th scope="row">Pick it when</th><td data-name="AutoGenesis">You want to see and control the routing</td><td data-name="OpenRouter">You want hundreds of models on one bill, with nothing to run</td><td data-name="LiteLLM">You need many providers and team features today</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="quiet">Delays were measured on one two-core machine at 50 requests a second, with a fake provider and LiteLLM’s default settings. LiteLLM does far more than AutoGenesis. OpenRouter changed its routing around October 2026, so “old rule” means the one it published before that.</p>
+</section>
+
+<section class="wrap last gap">
+  <h2 class="big">Read more</h2>
+  <p class="lead">The <a href="https://github.com/SH-Nihil-Mukkesh-25/AutoGenesis/blob/main/gateway/DESIGN.md">reasons behind the design</a> and <a href="https://github.com/SH-Nihil-Mukkesh-25/AutoGenesis/blob/main/gateway/RESULTS.md">every result</a>, including the bad ones, are on GitHub. It has only been tested with fake providers so far.</p>
+  <p class="go"><a class="btn main" href="./#setup">Set it up</a><a class="btn" href="https://github.com/SH-Nihil-Mukkesh-25/AutoGenesis"><svg class="i" aria-hidden="true"><use href="icons.svg#github"/></svg>See the code</a></p>
+</section>
+</main>
+
+<footer class="wrap">
+  <p>Made by <a href="https://shnm25.vercel.app">SH Nihil Mukkesh</a>. The first AutoGenesis, an AI app builder, is kept as <a href="https://github.com/SH-Nihil-Mukkesh-25/AutoGenesis/tree/v1">version 1</a>. Company names and logos belong to their owners, who are not connected with this project.</p>
+</footer>
+</body>
+</html>
