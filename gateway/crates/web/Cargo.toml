@@ -1,0 +1,16 @@
+[package]
+name = "ag-web"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+ag-core = { path = "../core" }
+ag-sim = { path = "../sim" }
+
+# Exporting a function to JavaScript needs `unsafe(no_mangle)`, so this crate cannot forbid it.
+[lints.rust]
+unsafe_code = "deny"

@@ -2,6 +2,9 @@
 //! outages, slow replies and rate limits are written in the scenario. Same seed, same result.
 
 use ag_core::{Backup, Engine, Mode, Ms, Outcome, Plan, Policy, Price, Request, Target, MAX_TRIES};
+mod live;
+pub use live::{Done, Live, Router};
+
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashMap};
 
@@ -160,6 +163,10 @@ struct Call {
     tries: Vec<(usize, Ms, bool)>,
     turn: u32,
     over: bool,
+    cost: f64,
+    end: Ms,
+    answered: bool,
+    winner: Option<usize>,
 }
 
 struct World {
@@ -173,17 +180,31 @@ struct World {
     cached: HashMap<(usize, u64), (u32, Ms)>,
     load: Vec<(Ms, f64)>,
     out: Report,
+    /// Conversations above this number stop at their next turn.
+    active: u64,
 }
 
 impl World {
+    fn new(sc: &Scenario, policy: Policy, seed: u64) -> Self {
+        let targets: Vec<_> = sc.providers.iter().map(|p| p.target.clone()).collect();
+        let mut w = Self { load: vec![(0, 0.0); targets.len()], engine: Engine::new(targets, policy), sc: sc.clone(), rng: Rng::new(seed), queue: BinaryHeap::new(), tick: 0, calls: vec![], cached: HashMap::new(), out: Report::default(), active: sc.sessions };
+        for session in 1..=sc.sessions {
+            let t = (w.rng.unit() * sc.think) as Ms;
+            w.at(t, Event::Turn { session, turn: 0 });
+        }
+        w
+    }
+
     fn at(&mut self, t: Ms, e: Event) {
         self.tick += 1;
         self.queue.push(Reverse((t, self.tick, e)));
     }
 
-    fn pay(&mut self, i: usize, r: &Request, now: Ms, output: u32) {
+    fn pay(&mut self, call: usize, i: usize, r: &Request, now: Ms, output: u32) {
         let warm = self.cached.get(&(i, r.session)).filter(|(_, t)| now < t + 300_000).map_or(0, |w| w.0);
-        self.out.cost += self.engine.cost(i, r.prompt_tokens, warm, output);
+        let cost = self.engine.cost(i, r.prompt_tokens, warm, output);
+        self.out.cost += cost;
+        self.calls[call].cost += cost;
         self.cached.insert((i, r.session), (r.prompt_tokens, now));
     }
 
@@ -225,6 +246,7 @@ impl World {
     fn finish(&mut self, now: Ms, call: usize, answered: bool) {
         let c = &mut self.calls[call];
         c.over = true;
+        (c.end, c.answered) = (now, answered);
         let (start, session, turn) = (c.start, c.req.session, c.turn);
         if answered {
             self.out.answered += 1;
@@ -235,70 +257,77 @@ impl World {
     }
 }
 
-pub fn run(sc: &Scenario, policy: Policy, seed: u64) -> Report {
-    let targets: Vec<_> = sc.providers.iter().map(|p| p.target.clone()).collect();
-    let mut w = World { load: vec![(0, 0.0); targets.len()], engine: Engine::new(targets, policy), sc: sc.clone(), rng: Rng::new(seed), queue: BinaryHeap::new(), tick: 0, calls: vec![], cached: HashMap::new(), out: Report::default() };
-    for session in 1..=sc.sessions {
-        let t = (w.rng.unit() * sc.think) as Ms;
-        w.at(t, Event::Turn { session, turn: 0 });
+impl World {
+    fn next_at(&self) -> Option<Ms> {
+        self.queue.peek().map(|e| e.0.0)
     }
-    while let Some(Reverse((now, _, e))) = w.queue.pop() {
+
+    fn step(&mut self) {
+        let Some(Reverse((now, _, e))) = self.queue.pop() else { return };
         match e {
-            Event::Turn { .. } if now >= sc.length => {}
+            Event::Turn { session, .. } if now >= self.sc.length || session > self.active => {}
             Event::Turn { session, turn } => {
                 // Like a coding agent: the whole conversation is sent again and grows every turn.
                 let req = Request { session, prompt_tokens: 6_000 + 1_200 * (turn % 25), expected_output: 250 };
-                w.out.asked += 1;
-                let World { engine, rng, .. } = &mut w;
+                self.out.asked += 1;
+                let World { engine, rng, .. } = self;
                 let plan = engine.plan(now, &req, || rng.unit());
                 let check = plan.check_after;
-                w.calls.push(Call { req, start: now, plan, next: 0, tries: vec![], turn, over: false });
-                let call = w.calls.len() - 1;
-                if !w.send(now, call) {
-                    w.finish(now, call, false);
+                self.calls.push(Call { req, start: now, plan, next: 0, tries: vec![], turn, over: false, cost: 0.0, end: 0, answered: false, winner: None });
+                let call = self.calls.len() - 1;
+                if !self.send(now, call) {
+                    self.finish(now, call, false);
                 } else if let Some(h) = check {
-                    w.at(now + h, Event::Check { call });
+                    self.at(now + h, Event::Check { call });
                 }
             }
             Event::Check { call } => {
-                let c = &w.calls[call];
+                let c = &self.calls[call];
                 if c.over || c.tries.len() != 1 || !c.tries[0].2 || c.next >= c.plan.order.len() {
-                    continue;
+                    return;
                 }
                 let (req, first, second, waited) = (c.req, c.tries[0].0, c.plan.order[c.next].target, now - c.tries[0].1);
-                if w.engine.backup_now(now, &req, first, second, waited) {
-                    w.send(now, call);
+                if self.engine.backup_now(now, &req, first, second, waited) {
+                    self.send(now, call);
                 } else {
-                    w.at(now + 250, Event::Check { call });
+                    self.at(now + 250, Event::Check { call });
                 }
             }
             Event::Reply { call, try_no, ok, limited } => {
-                let (i, sent, _) = w.calls[call].tries[try_no];
-                if !std::mem::take(&mut w.calls[call].tries[try_no].2) {
-                    continue;
+                let (i, sent, _) = self.calls[call].tries[try_no];
+                if !std::mem::take(&mut self.calls[call].tries[try_no].2) {
+                    return;
                 }
-                let req = w.calls[call].req;
+                let req = self.calls[call].req;
                 if ok {
-                    w.engine.done(now, i, &req, Outcome::Ok { ttft: (now - sent) as f64 });
-                    w.pay(i, &req, now, req.expected_output);
+                    self.calls[call].winner = Some(i);
+                    self.engine.done(now, i, &req, Outcome::Ok { ttft: (now - sent) as f64 });
+                    self.pay(call, i, &req, now, req.expected_output);
                     // The slower attempt is cancelled, but its prompt was already read and is billed.
-                    for k in 0..w.calls[call].tries.len() {
-                        if std::mem::take(&mut w.calls[call].tries[k].2) {
-                            let loser = w.calls[call].tries[k].0;
-                            w.engine.done(now, loser, &req, Outcome::Cancelled);
-                            w.pay(loser, &req, now, 0);
+                    for k in 0..self.calls[call].tries.len() {
+                        if std::mem::take(&mut self.calls[call].tries[k].2) {
+                            let loser = self.calls[call].tries[k].0;
+                            self.engine.done(now, loser, &req, Outcome::Cancelled);
+                            self.pay(call, loser, &req, now, 0);
                         }
                     }
-                    w.finish(now, call, true);
+                    self.finish(now, call, true);
                 } else {
-                    w.engine.done(now, i, &req, Outcome::Failed { retry_after: limited.then_some(1000) });
-                    let waiting = w.calls[call].tries.iter().any(|t| t.2);
-                    if !waiting && !(w.engine.retry_now(now) && w.send(now, call)) {
-                        w.finish(now, call, false);
+                    self.engine.done(now, i, &req, Outcome::Failed { retry_after: limited.then_some(1000) });
+                    let waiting = self.calls[call].tries.iter().any(|t| t.2);
+                    if !waiting && !(self.engine.retry_now(now) && self.send(now, call)) {
+                        self.finish(now, call, false);
                     }
                 }
             }
         }
+    }
+}
+
+pub fn run(sc: &Scenario, policy: Policy, seed: u64) -> Report {
+    let mut w = World::new(sc, policy, seed);
+    while w.next_at().is_some() {
+        w.step();
     }
     w.out.waits.sort_by(f64::total_cmp);
     w.out
